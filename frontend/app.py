@@ -199,6 +199,15 @@ with st.sidebar:
 
 # ==========================================
 # Main Conversation Area
+def record_feedback(msg_id, rating, comment):
+    result = submit_feedback(st.session_state.session_id, rating, comment, msg_id)
+    if isinstance(result, dict) and "error" in result:
+        st.error("Could not confirm feedback. Please try again.")
+        return
+    st.session_state.feedback_submitted[msg_id] = True
+    st.toast("Feedback recorded!")
+    st.rerun()
+
 # ==========================================
 for i, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
@@ -231,16 +240,10 @@ for i, msg in enumerate(st.session_state.messages):
                 col_f1, col_f2 = st.columns([0.1, 0.9])
                 with col_f1:
                     if st.button("👍", key=f"up_{msg_id}"):
-                        submit_feedback(st.session_state.session_id, 5, "Thumbs up from UI", msg_id)
-                        st.session_state.feedback_submitted[msg_id] = True
-                        st.toast("Feedback recorded!")
-                        st.rerun()
+                        record_feedback(msg_id, 5, "Thumbs up from UI")
                 with col_f2:
                     if st.button("👎", key=f"down_{msg_id}"):
-                        submit_feedback(st.session_state.session_id, 1, "Thumbs down from UI", msg_id)
-                        st.session_state.feedback_submitted[msg_id] = True
-                        st.toast("Feedback recorded!")
-                        st.rerun()
+                        record_feedback(msg_id, 1, "Thumbs down from UI")
 
 # User Input Box
 if prompt := st.chat_input("Ask a question about the uploaded documents..."):
